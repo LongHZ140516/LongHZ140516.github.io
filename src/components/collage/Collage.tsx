@@ -85,7 +85,10 @@ export const Collage = memo(function Collage() {
               type="button"
               key={name}
               aria-pressed={index === selected}
-              onClick={() => setSelected(index)}
+              onClick={() => {
+                if (index === 0 && selected === 0) scene.current?.wink();
+                else setSelected(index);
+              }}
             >
               <Icon size={18} weight="bold" aria-hidden="true" />
               {name}

@@ -133,22 +133,8 @@ function lettering(
   return part(parent, new PlaneGeometry(w, h), ink, x, y, z);
 }
 
-function glass(image: HTMLImageElement) {
-  const screen = print(800, 600, (ctx) => {
-    ctx.drawImage(image, 0, 0, 800, 600);
-    ctx.fillStyle = "rgba(15,11,10,.19)";
-    for (let i = 0; i < 600; i += 5) ctx.fillRect(0, i, 800, 1.5);
-    const v = ctx.createRadialGradient(400, 300, 180, 400, 300, 478);
-    v.addColorStop(0, "transparent");
-    v.addColorStop(1, "#120f0c8a");
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, 800, 600);
-    const reflection = ctx.createLinearGradient(0, 0, 250, 525);
-    reflection.addColorStop(0, "#ffffff48");
-    reflection.addColorStop(0.55, "#ffffff00");
-    ctx.fillStyle = reflection;
-    ctx.fillRect(0, 0, 800, 600);
-  });
+function glass(map: CanvasTexture) {
+  const screen = new MeshBasicMaterial({ map, transparent: true });
   // Bulge the glass outwards and pull the corners in towards the bezel.
   const face = new PlaneGeometry(260, 196, 48, 40);
   const points = face.attributes.position;
@@ -165,7 +151,7 @@ function glass(image: HTMLImageElement) {
   return new Mesh(face, screen);
 }
 
-export function television(image: HTMLImageElement) {
+export function television(map: CanvasTexture) {
   const tv = new Group();
   const trim = enamel(0x393631, 0.32, 0.35);
   const silver = enamel(0xc4bdb1, 0.29, 0.55);
@@ -181,7 +167,7 @@ export function television(image: HTMLImageElement) {
     box(tv, trim, 183.1, 86 - i * 6, -13, 0.6, 3, 66);
   box(tv, 0x8c8579, -30, 0, 96, 287, 224, 25, 12);
   box(tv, black, -30, 0, 100, 283, 220, 31, 15);
-  const screen = glass(image);
+  const screen = glass(map);
   screen.position.set(-30, 0, 116);
   tv.add(screen);
   box(tv, 0xa49d8f, 142, 2, 96, 54, 220, 5, 2);

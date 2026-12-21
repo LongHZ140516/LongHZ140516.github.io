@@ -1322,11 +1322,18 @@ dialog::backdrop {
 }
 
 .publication-poster {
-  transition: border-color 180ms ease;
+  --poster-tint: color-mix(in srgb, var(--accent-soft) 42%, var(--paper));
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-.publication-poster:focus-within {
+.publication-poster:has(:focus-visible) {
   border-color: var(--ink);
+  background-color: var(--poster-tint);
+  box-shadow: 5px 5px var(--accent);
 }
 
 .poster-media::after {
@@ -1341,7 +1348,7 @@ dialog::backdrop {
   transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-.publication-poster:focus-within .poster-media::after {
+.publication-poster:has(:focus-visible) .poster-media::after {
   transform: scaleX(1);
 }
 
@@ -1381,12 +1388,20 @@ dialog::backdrop {
   background: var(--paper);
 }
 
-@media (hover: hover) {
-  /* Keep the hit area stationary, including the link and zoom targets. */
-  .publication-poster:hover {
-    border-color: var(--ink);
+/* The grid slot stays put when the poster lifts, even at its bottom/right edges. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paginated-grid__item:hover > .publication-poster {
+    transform: translate(-2px, -3px);
   }
-  .publication-poster:hover .poster-media::after {
+}
+
+@media (hover: hover) {
+  .paginated-grid__item:hover > .publication-poster {
+    border-color: var(--ink);
+    background-color: var(--poster-tint);
+    box-shadow: 6px 7px var(--accent);
+  }
+  .paginated-grid__item:hover > .publication-poster .poster-media::after {
     transform: scaleX(1);
   }
   .poster-media .figure-zoom {

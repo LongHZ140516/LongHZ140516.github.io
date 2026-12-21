@@ -9,7 +9,9 @@ describe("interest collage", () => {
     expect(html).toContain('src="/assets/collage/anime.webp"');
     expect(html).toContain('href="#picks-anime"');
     expect(html).toContain("Kana Arima");
-    expect(existsSync("public/assets/collage/kana-crt.webp")).toBe(true);
+    for (const name of ["crt", "half", "closed", "blink", "wink"]) {
+      expect(existsSync(`public/assets/collage/kana-${name}.webp`)).toBe(true);
+    }
     expect(existsSync("public/assets/collage/orbit.webp")).toBe(true);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
