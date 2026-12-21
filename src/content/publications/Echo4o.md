@@ -1,6 +1,7 @@
 ---
-title: "Echo-4o: Harnessing the Power of GPT-4o Synthetic Images for Improved Image Generation"
-venue: "arXiv 2025"
+title: "Harnessing the Power of Synthetic Data for Improved Image Generation"
+preprintName: "Echo-4o"
+venue: "AAAI 2027"
 authors:
   - "Junyan Ye*"
   - "Dongzhi Jiang*"
@@ -20,6 +21,7 @@ paperUrl: "https://arxiv.org/abs/2508.09987"
 githubUrl: "https://github.com/yejy53/Echo-4o"
 projectUrl: "https://yejy53.github.io/Echo-4o"
 date: "2025-08-13"
-highlight: false
+highlight: true
+openReviewUrl: "https://openreview.net/forum?id=JMomrtda3S"
 tags: ["Synthetic Data", "Image Generation"]
 ---

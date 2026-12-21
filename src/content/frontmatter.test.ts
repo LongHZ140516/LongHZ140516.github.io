@@ -4,6 +4,7 @@ import {
   formatStarCount,
   initialsForName,
   slugFromPath,
+  thumbnailUrl,
 } from "./contentUtils";
 
 describe("parseFrontmatter", () => {
@@ -27,6 +28,18 @@ describe("parseFrontmatter", () => {
 });
 
 describe("content helpers", () => {
+  it("uses a small preview where available and falls back to local or remote originals", () => {
+    expect(thumbnailUrl("./assets/publications/worldclaw.webp")).toContain(
+      "thumbnails/publications/worldclaw.webp",
+    );
+    expect(thumbnailUrl("./assets/publications/new.webp")).toBe(
+      "/assets/publications/new.webp",
+    );
+    expect(thumbnailUrl("https://example.org/new.webp")).toBe(
+      "https://example.org/new.webp",
+    );
+  });
+
   it("derives stable slugs from Markdown paths", () => {
     expect(slugFromPath("/content/publications/Scene4U.md")).toBe("Scene4U");
   });

@@ -8,6 +8,38 @@ import {
 } from "./useHorizontalScrollbar";
 
 describe("RecentUpdates scrollbar", () => {
+  it("uses the same labels for past acceptances and preserves distinctions", () => {
+    const html = renderToStaticMarkup(
+      <RecentUpdates
+        items={[
+          {
+            title: "First paper",
+            venue: "CVPR 2026",
+            date: "2026.02",
+            href: "/one",
+          },
+          {
+            title: "Second paper",
+            venue: "ECCV 2026",
+            distinction: "Oral",
+            href: "/two",
+          },
+          {
+            title: "Third paper",
+            venue: "ICLR 2025",
+            distinction: "Spotlight",
+            href: "/three",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("CVPR 2026 / Accepted");
+    expect(html).toContain("ECCV 2026 / Oral");
+    expect(html).toContain("ICLR 2025 / Spotlight");
+    expect(html).toContain("2026.02 · First paper");
+    expect(html).toContain('aria-label="Next update"');
+  });
+
   it("keeps the thumb proportional to the visible news width", () => {
     expect(getScrollbarGeometry(900, 1500, 300)).toEqual({
       scrollable: true,

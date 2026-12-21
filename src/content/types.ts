@@ -32,6 +32,7 @@ export interface Affiliation {
 }
 
 export interface ResearchInterest {
+  tags: string[];
   label: string;
   icon: "cube" | "eye" | "image" | "agent";
 }
@@ -42,7 +43,9 @@ export interface ProfileNote {
 }
 
 export interface NewsItem {
-  date: string;
+  date?: string;
+  venue?: string;
+  distinction?: "Oral" | "Spotlight";
   title: string;
   href: string;
 }
@@ -73,6 +76,8 @@ export interface Publication {
   image: string;
   imageAlt: string;
   paperUrl: string;
+  openReviewUrl?: string;
+  preprintName?: string;
   githubUrl?: string;
   projectUrl?: string;
   date: string;

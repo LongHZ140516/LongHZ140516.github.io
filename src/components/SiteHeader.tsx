@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLineUp, List, Moon, Sun, X } from "@phosphor-icons/react";
 import { initialsForName } from "../content/contentUtils";
+import { SiteSearch } from "./SiteSearch";
 import type { Theme } from "../content/types";
 
 const navigation = [
@@ -44,6 +45,48 @@ export function SiteHeader({
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [active, setActive] = useState(() => {
+    if (!navigationRoot) return "#about";
+    return "#" + window.location.pathname.split("/")[1];
+  });
+
+  useEffect(() => {
+    if (navigationRoot) return;
+    const sections = navigation.flatMap(({ href }) =>
+      Array.from(document.querySelectorAll(href)),
+    );
+    let observer: IntersectionObserver;
+    function trackSections() {
+      observer?.disconnect();
+      // The active section is the last one to pass the reading line under the header.
+      const line = Math.min(150, window.innerHeight / 3);
+      observer = new IntersectionObserver(
+        () => {
+          const current = sections.filter(
+            (section) => section.getBoundingClientRect().top <= line,
+          );
+          setActive("#" + (current.at(-1)?.id ?? "about"));
+        },
+        { rootMargin: `0px 0px ${line - window.innerHeight}px 0px` },
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+    trackSections();
+    window.addEventListener("resize", trackSections);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", trackSections);
+    };
+  }, [navigationRoot]);
+
+  useEffect(() => {
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncTheme = () => setTheme(getInitialTheme());
+    system.addEventListener("change", syncTheme);
+    return () => system.removeEventListener("change", syncTheme);
+  }, []);
+
   const toggleTheme = () => {
     const nextTheme: Theme = theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = nextTheme;
@@ -57,35 +100,49 @@ export function SiteHeader({
   };
 
   return (
-    <header className="site-header">
+    <header
+      className="site-header"
+      onKeyDown={(event) => {
+        if (menuOpen && event.key === "Escape") {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
       <a
         className="brand-mark"
         href={navigationRoot || "#about"}
-        aria-label={`${name}, home`}
+        onClick={() => setMenuOpen(false)}
       >
-        <span className="brand-monogram" aria-hidden="true">
-          {initialsForName(name)}
-        </span>
+        <span className="brand-monogram">{initialsForName(name)}</span>{" "}
         <span className="brand-name">{name}</span>
+        <span className="sr-only"> home</span>
       </a>
 
       <nav className="desktop-nav" aria-label="Primary navigation">
         {navigation.map((item) => (
-          <a key={item.href} href={`${navigationRoot}${item.href}`}>
+          <a
+            key={item.href}
+            href={`${navigationRoot}${item.href}`}
+            aria-current={active === item.href ? "location" : undefined}
+          >
             {item.label}
           </a>
         ))}
       </nav>
 
       <div className="header-actions">
-        <a
-          className="icon-button"
-          href={topHref}
-          aria-label="Back to top"
-          title="Back to top"
-        >
-          <ArrowLineUp size={19} weight="regular" aria-hidden="true" />
-        </a>
+        {navigationRoot && (
+          <a
+            className="icon-button"
+            href={topHref}
+            aria-label="Back to top"
+            title="Back to top"
+          >
+            <ArrowLineUp size={19} aria-hidden="true" />
+          </a>
+        )}
+        <SiteSearch />
         <button
           className="icon-button"
           type="button"
@@ -99,6 +156,7 @@ export function SiteHeader({
           )}
         </button>
         <button
+          ref={menuButton}
           className="icon-button menu-button"
           type="button"
           aria-expanded={menuOpen}
@@ -116,6 +174,7 @@ export function SiteHeader({
 
       <nav
         id="mobile-navigation"
+        inert={!menuOpen}
         className={`mobile-nav${menuOpen ? " mobile-nav--open" : ""}`}
         aria-label="Mobile navigation"
       >
@@ -123,6 +182,7 @@ export function SiteHeader({
           <a
             key={item.href}
             href={`${navigationRoot}${item.href}`}
+            aria-current={active === item.href ? "location" : undefined}
             onClick={() => setMenuOpen(false)}
           >
             {item.label}

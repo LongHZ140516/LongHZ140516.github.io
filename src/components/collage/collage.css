@@ -1,0 +1,161 @@
+.collage {
+  margin: 0;
+  min-width: 0;
+  position: relative;
+  container-type: inline-size;
+}
+.collage-art {
+  isolation: isolate;
+  position: relative;
+  margin-inline: max(-4%, -23px);
+  overflow: clip;
+  aspect-ratio: 720 / 560;
+}
+.collage-art canvas,
+.collage-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(5px 8px 0 #1c170f2a);
+}
+.print-burst,
+.print-dots,
+.print-tape {
+  position: absolute;
+  transition: transform 0.72s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.print-burst {
+  inset: 4% 28% 12% 0%;
+  background: #eb3b20;
+  clip-path: polygon(
+    15% 12%,
+    36% 25%,
+    39% 0%,
+    52% 20%,
+    79% 2%,
+    70% 25%,
+    96% 25%,
+    76% 43%,
+    98% 57%,
+    70% 58%,
+    82% 86%,
+    59% 71%,
+    40% 100%,
+    38% 77%,
+    10% 95%,
+    22% 66%,
+    0 67%,
+    22% 49%,
+    0% 33%,
+    26% 35%
+  );
+}
+.print-dots {
+  inset: 21% 1% 6% 23%;
+  background: radial-gradient(circle, var(--ink) 1.3px, transparent 1.55px) 0
+    0 / 6px 6px;
+  clip-path: polygon(5% 5%, 80% 0, 100% 55%, 84% 92%, 15% 100%, 0 70%);
+  transform: rotate(-8deg);
+}
+.print-tape {
+  background: var(--ink);
+  width: 70%;
+  height: 17%;
+  bottom: 14%;
+  left: 13%;
+  transform: rotate(11deg);
+  clip-path: polygon(
+    0 3%,
+    99% 0,
+    97% 11%,
+    100% 15%,
+    97% 20%,
+    99% 27%,
+    97% 40%,
+    100% 63%,
+    97% 74%,
+    98% 82%,
+    96% 90%,
+    98% 100%,
+    1% 96%,
+    2% 82%,
+    0 70%,
+    2% 64%,
+    1% 32%,
+    2% 28%
+  );
+}
+[data-channel="kpop"] .print-burst {
+  transform: translate(38%, 2%) rotate(19deg);
+}
+[data-channel="kpop"] .print-dots {
+  transform: translate(-27%, -8%) rotate(8deg);
+}
+[data-channel="games"] .print-burst {
+  transform: translate(15%, 9%) rotate(-14deg);
+}
+[data-channel="games"] .print-tape {
+  transform: rotate(-16deg) translateY(-40%);
+}
+.collage-controls,
+.collage-controls div,
+.collage-controls button,
+.collage-controls a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.collage-controls {
+  margin-top: 4px;
+  gap: 5cqw;
+  font: 650 12px var(--mono);
+  text-transform: uppercase;
+}
+.collage-controls button,
+.collage-controls a {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-transform: inherit;
+  padding: 8px 10px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.collage-controls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-3deg);
+}
+@media (hover: hover) {
+  .collage-controls button:hover,
+  .collage-controls a:hover {
+    background: var(--accent-strong);
+    color: var(--paper);
+  }
+}
+.collage-controls a {
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@container (width < 465px) {
+  .collage-controls,
+  .collage-controls div,
+  .collage-controls button,
+  .collage-controls a {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .collage-controls button {
+    padding-inline: 6px;
+  }
+}
+@container (width < 325px) {
+  .collage-controls button svg {
+    display: none;
+  }
+}

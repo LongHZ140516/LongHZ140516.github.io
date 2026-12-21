@@ -45,6 +45,13 @@ function matchesFacet(value: string, candidates: readonly string[]): boolean {
   return !value || candidates.includes(value);
 }
 
+// A preprint may precede the conference by a year or more.
+export function publicationYears(publication: Publication): string[] {
+  const released = publication.date.slice(0, 4);
+  const venue = publication.venue.match(/\b20\d{2}\b/)?.[0];
+  return venue && venue !== released ? [venue, released] : [released];
+}
+
 export function filterPublications(
   publications: readonly Publication[],
   filter: PublicationFilter,
@@ -55,13 +62,14 @@ export function filterPublications(
     return (
       includesQuery(filter.query, [
         publication.title,
+        publication.preprintName ?? "",
         publication.venue,
         publication.authors.join(" "),
         publication.tags.join(" "),
         year,
       ]) &&
       matchesFacet(filter.topic, publication.tags) &&
-      (!filter.year || filter.year === year)
+      matchesFacet(filter.year, publicationYears(publication))
     );
   });
 }

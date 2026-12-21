@@ -87,6 +87,16 @@ describe("collection archive helpers", () => {
     ).toEqual([]);
   });
 
+  it("also finds an earlier preprint under its conference year", () => {
+    expect(
+      filterPublications(publications, {
+        query: "",
+        topic: "",
+        year: "2026",
+      }),
+    ).toEqual([publications[0]]);
+  });
+
   it("searches project and blog copy with their relevant facets", () => {
     expect(
       filterProjects(projects, {

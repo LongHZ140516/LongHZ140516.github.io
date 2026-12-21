@@ -4,6 +4,7 @@ import {
   filterBlogs,
   filterProjects,
   filterPublications,
+  publicationYears,
   uniqueOptions,
   type CollectionRoute,
 } from "../content/collectionUtils";
@@ -169,7 +170,7 @@ export default function CollectionGalleryPage({
           secondaryFilter: {
             label: "Years",
             options: uniqueOptions(
-              publications.map((publication) => publication.date.slice(0, 4)),
+              publications.flatMap(publicationYears),
             ).reverse(),
           },
           topics: uniqueOptions(

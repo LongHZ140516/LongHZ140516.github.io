@@ -1,10 +1,6 @@
-import {
-  ArrowUpRight,
-  GithubLogo,
-  Star,
-} from "@phosphor-icons/react";
+import { ArrowUpRight, GithubLogo, Star } from "@phosphor-icons/react";
 import type { Project } from "../content/types";
-import { assetUrl, formatStarCount } from "../content/contentUtils";
+import { thumbnailUrl, formatStarCount } from "../content/contentUtils";
 
 interface ProjectCardProps {
   project: Project;
@@ -21,7 +17,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         aria-label={`Open ${project.name}`}
       >
         <img
-          src={assetUrl(project.image)}
+          src={thumbnailUrl(project.image)}
           alt={project.imageAlt}
           loading="lazy"
           width="1600"

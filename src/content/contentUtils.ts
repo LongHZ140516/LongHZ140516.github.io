@@ -25,6 +25,17 @@ export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path.replace(/^\.?\//, "")}`;
 }
 
+const thumbnails = import.meta.glob<string>("../assets/thumbnails/**/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+export function thumbnailUrl(path: string): string {
+  const key = path.replace(/^\.?\/assets\//, "../assets/thumbnails/");
+  return thumbnails[key] ?? assetUrl(path);
+}
+
 export function formatStarCount(value: number): string {
   if (value < 1_000) {
     return String(value);

@@ -1,0 +1,343 @@
+.replay,
+.static-mark {
+  position: absolute;
+  right: -1.24em;
+  top: 0.005em;
+  width: 1.15em;
+  height: 0.82em;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.static-mark {
+  display: none;
+}
+.replay::before,
+.static-mark::before,
+.cover-mark {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  mask: url("/assets/collage/orbit.webp") center/contain no-repeat;
+}
+.replay::before {
+  transition: transform 435ms cubic-bezier(0.18, 0.85, 0.25, 1.5);
+}
+.replay:is(:hover, :focus-visible)::before {
+  transform: rotate(-18deg) scale(1.07);
+}
+.replay:active::before {
+  transform: rotate(6deg) scale(0.93);
+}
+
+/* A single, dismissible print cover, separate from the page's scroll flow. */
+.opening {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--paper);
+  animation: cover-cut 530ms 1470ms cubic-bezier(0.74, 0.04, 0.19, 1) both;
+}
+.opening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  animation: cover-stripe 860ms cubic-bezier(0.72, 0.04, 0.18, 1) both;
+}
+.cover-skip {
+  position: absolute;
+  bottom: clamp(24px, 4vw, 54px);
+  right: 6%;
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  border-bottom: 1px solid;
+  padding-block: 5px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cover-art {
+  position: relative;
+  width: min(76vw, 116svh, 1180px);
+  aspect-ratio: 1.6;
+  container-type: inline-size;
+  transform: rotate(-4deg);
+  animation: cover-drift 2s cubic-bezier(0.25, 0.68, 0.36, 1) both;
+}
+.cover-dots {
+  position: absolute;
+  inset: 6% 42% 4% 0;
+  transform: rotate(14deg);
+  background: radial-gradient(circle, var(--ink) 1.35px, transparent 1.6px) 0
+    0/7px 7px;
+  animation: cover-print 480ms 90ms cubic-bezier(0.22, 0.65, 0.32, 1) both;
+}
+.cover-panel {
+  position: absolute;
+  top: 1%;
+  right: 0;
+  width: 75%;
+  height: 60%;
+  transform: rotate(6deg);
+  background: var(--ink);
+  overflow: hidden;
+  border: clamp(2px, 0.4cqw, 5px) solid var(--ink);
+  box-shadow: 1.1cqw 1.1cqw 0 var(--accent);
+  animation: cover-print 450ms 60ms cubic-bezier(0.18, 0.78, 0.24, 1) both;
+}
+.cover-portrait {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 4/3;
+  top: 45%;
+  left: 0;
+  transform: translateY(-50%);
+}
+.cover-portrait img:first-child {
+  width: 100%;
+  height: 100%;
+}
+/* Registered eye cels occupy a 300 x 250 window in the 800 x 600 portrait. */
+.cover-eye {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: 37.5%;
+  height: 41.667%;
+  mask-image: radial-gradient(
+    ellipse 44% 46% at 45% 47%,
+    #000 80%,
+    transparent
+  );
+  opacity: 0;
+}
+.cover-blink {
+  animation: cover-blink 600ms 760ms steps(1, end);
+}
+.cover-wink {
+  animation: cover-wink 600ms 760ms steps(1, end);
+}
+@keyframes cover-blink {
+  0%,
+  81% {
+    opacity: 1;
+  }
+  11%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cover-wink {
+  0%,
+  81%,
+  100% {
+    opacity: 0;
+  }
+  11% {
+    opacity: 1;
+  }
+}
+.cover-spark {
+  position: absolute;
+  display: block;
+  background: #fff;
+  aspect-ratio: 0.74;
+  clip-path: polygon(
+    50% 0,
+    61% 36%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 36%
+  );
+  width: 8%;
+  top: 16%;
+  right: 11%;
+  animation: cover-sparkle 600ms 820ms cubic-bezier(0.18, 0.72, 0.35, 1) both;
+}
+@keyframes cover-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-42deg);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.15) rotate(5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.86) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.23) rotate(14deg);
+  }
+}
+.cover-type {
+  position: absolute;
+  left: -1%;
+  bottom: 1%;
+  display: flex;
+  font: 400 27.2cqw/1 var(--display);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  overflow: hidden;
+  padding: 0.03em 0.08em 0.035em 0.035em;
+  transform: rotate(-1deg);
+}
+.cover-type span {
+  display: inline-block;
+  -webkit-text-stroke: 0.024em var(--paper);
+  paint-order: stroke fill;
+  text-shadow:
+    0.015em 0.018em var(--paper),
+    0.029em 0.039em var(--accent);
+  animation: cover-letter 500ms cubic-bezier(0.18, 0.84, 0.22, 1.08) backwards;
+}
+.cover-type span:nth-child(even) {
+  --entry: -115%;
+}
+.cover-mark {
+  position: absolute;
+  left: 5%;
+  top: 6%;
+  width: 28cqw;
+  height: 19cqw;
+  animation: cover-stamp 450ms 430ms cubic-bezier(0.17, 0.87, 0.24, 1.2) both;
+}
+.cover-credit {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  padding: 0.13em 0.32em 0.18em;
+  font: italic bold 7.9cqw/1 var(--serif);
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 0 0 0 0.04em var(--paper);
+  letter-spacing: -0.06em;
+  transform: rotate(9deg);
+  animation: cover-print 310ms 570ms cubic-bezier(0.22, 0.65, 0.32, 1) both;
+}
+@media (max-aspect-ratio: 4/5) {
+  .cover-art {
+    width: 86vw;
+    aspect-ratio: 0.92;
+  }
+  .cover-panel {
+    width: 96%;
+    height: 60%;
+    top: 2%;
+    right: 0;
+    box-shadow: 1.8cqw 1.8cqw var(--accent);
+  }
+  .cover-portrait {
+    top: 50%;
+  }
+  .cover-dots {
+    inset: 9% 30% 12% -2%;
+  }
+  .cover-type {
+    font-size: 37cqw;
+    bottom: 12%;
+  }
+  .cover-mark {
+    width: 36cqw;
+    height: 24cqw;
+    left: -5%;
+    top: -8%;
+  }
+  .cover-credit {
+    font-size: 11cqw;
+    bottom: 4%;
+    right: 6%;
+  }
+}
+
+@keyframes cover-letter {
+  from {
+    transform: translateY(var(--entry, 115%)) skewX(-9deg);
+  }
+}
+@keyframes cover-print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-10%);
+  }
+}
+@keyframes cover-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2) rotate(-44deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.93) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes cover-stripe {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 120%, 0 140%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% -40%, 0 0);
+  }
+}
+@keyframes cover-drift {
+  from {
+    transform: rotate(-7deg) scale(0.91);
+  }
+  60% {
+    transform: rotate(-4deg) scale(1);
+  }
+  to {
+    transform: rotate(-3deg) scale(1.025);
+  }
+}
+@keyframes cover-cut {
+  from {
+    clip-path: polygon(0 -50%, 100% -15%, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 100%, 100% 135%, 100% 100%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay,
+  .opening {
+    display: none;
+  }
+  .static-mark {
+    display: block;
+    cursor: default;
+  }
+}
+@media print {
+  .opening {
+    display: none;
+  }
+}

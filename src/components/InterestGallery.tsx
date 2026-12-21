@@ -49,7 +49,7 @@ export function InterestGallery({ interest }: InterestGalleryProps) {
   } as CSSProperties;
 
   return (
-    <article className="interest-row">
+    <article className="interest-row" id={`picks-${interest.slug}`}>
       <div className="interest-label">
         <p>{interest.subtitle}</p>
         <h3>{interest.name}</h3>

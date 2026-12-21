@@ -1,6 +1,6 @@
 ---
 title: "GenClaw: Code-Driven Agentic Image Generation"
-venue: "arXiv 2026"
+venue: "ICLR 2027"
 authors:
   - "Junyan Ye"
   - "Jun He"
@@ -14,6 +14,7 @@ imageAlt: "GenClaw code-driven agentic image generation workflow"
 paperUrl: "https://arxiv.org/abs/2605.30248"
 githubUrl: "https://github.com/yejy53/GenClaw"
 date: "2026-05-28"
-highlight: false
+highlight: true
+openReviewUrl: "https://openreview.net/forum?id=ZYd6gDOSER"
 tags: ["Agentic AI", "Image Generation", "Code Rendering"]
 ---

@@ -7,7 +7,7 @@ avatarAlt: "Serein's illustrated profile portrait"
 bio: "M.S. researcher exploring 3D generation, reconstruction, visual perception, and the projects that connect them."
 aboutHeading: "Words mean nothing without action."
 aboutBody: >-
-  The more I learn, the more I realize how small I am in a world full of remarkable people. I know I am not exceptional, and I may never reach many of the heights I admire. Still, I want to follow what genuinely interests me—to stay curious about new things and build projects simply because they feel worth making. I want to think carefully before I act, but never let reflection become an excuse for inaction, or let that curiosity fade quietly. To keep learning, creating, and turning ideas into something real—perhaps that is the person I hope to become.
+  The more I learn, the more I realize how small I am in a world full of remarkable people. I know I am not exceptional, and I may never reach many of the heights I admire. Still, I want to follow what genuinely interests me, to stay curious about new things and build projects simply because they feel worth making. I want to think carefully before I act, but never let reflection become an excuse for inaction, or let that curiosity fade quietly. To keep learning, creating, and turning ideas into something real, perhaps that is the person I hope to become.
 footerBio: "Researcher and developer working on visual intelligence and 3D."
 location: "Sun Yat-sen University"
 profileNotes:
@@ -20,12 +20,16 @@ profileNotes:
 researchInterests:
   - label: "3D Generation & Reconstruction"
     icon: "cube"
+    tags: ["3D Generation", "3D Reconstruction"]
   - label: "Visual Perception"
     icon: "eye"
+    tags: ["Visual Reasoning", "Urban Perception", "Detection", "Object Tracking", "Remote Sensing"]
   - label: "Image Generation"
     icon: "image"
+    tags: ["Image Generation", "Diffusion", "Evaluation"]
   - label: "Agentic AI"
     icon: "agent"
+    tags: ["Agentic AI"]
 
 socials:
   - kind: "scholar"
@@ -92,25 +96,40 @@ affiliations:
     logo: "./assets/brand/sysu.svg"
 
 news:
+  - venue: "ICLR 2027"
+    title: "GenClaw: Code-Driven Agentic Image Generation"
+    href: "https://openreview.net/forum?id=ZYd6gDOSER"
+  - venue: "AAAI 2027"
+    title: "Harnessing the Power of Synthetic Data for Improved Image Generation"
+    href: "https://openreview.net/forum?id=JMomrtda3S"
   - date: "2026.07"
-    title: "Mind-Brush accepted by SIGGRAPH ASIA 2026"
+    venue: "SIGGRAPH Asia 2026"
+    title: "Mind-Brush: Integrating Agentic Cognitive Search and Reasoning into Image Generation"
     href: "https://arxiv.org/abs/2602.01756"
   - date: "2026.06"
-    title: "RealGen accepted by ECCV 2026 as an Oral"
+    venue: "ECCV 2026"
+    distinction: "Oral"
+    title: "RealGen: Photorealistic Text-to-Image Generation via Detector-Guided Rewards"
     href: "https://arxiv.org/abs/2512.00473"
   - date: "2026.02"
-    title: "MajutsuCity accepted by CVPR 2026"
+    venue: "CVPR 2026"
+    title: "MajutsuCity: Language-driven Aesthetic-adaptive City Generation with Controllable 3D Assets and Layouts"
     href: "https://arxiv.org/abs/2511.20415"
   - date: "2026.02"
-    title: "UrbanFeel accepted by ICLR 2026"
+    venue: "ICLR 2026"
+    title: "UrbanFeel: A Comprehensive Benchmark for Temporal and Perceptual Understanding of City Scenes through Human Perspective"
     href: "https://openreview.net/forum?id=OtLC2JNGZf"
   - date: "2025.09"
-    title: "BLINK-Twice accepted by NeurIPS 2025 Datasets & Benchmarks"
+    venue: "NeurIPS 2025 Datasets & Benchmarks"
+    title: "BLINK-Twice: You see, but do you observe? A Reasoning Benchmark on Visual Perception"
     href: "https://neurips.cc/virtual/2025/loc/san-diego/poster/121522"
   - date: "2025.02"
-    title: "Scene4U accepted by CVPR 2025"
+    venue: "CVPR 2025"
+    title: "Scene4U: Hierarchical Layered 3D Scene Reconstruction from Single Panoramic Image for Your Immersive Exploration"
     href: "https://openaccess.thecvf.com/content/CVPR2025/html/Huang_Scene4U_Hierarchical_Layered_3D_Scene_Reconstruction_from_Single_Panoramic_Image_CVPR_2025_paper.html"
   - date: "2025.02"
-    title: "LOKI accepted by ICLR 2025 as a Spotlight"
+    venue: "ICLR 2025"
+    distinction: "Spotlight"
+    title: "LOKI: A Comprehensive Synthetic Data Detection Benchmark Using Large Multimodal Models"
     href: "https://arxiv.org/abs/2410.09732"
 ---

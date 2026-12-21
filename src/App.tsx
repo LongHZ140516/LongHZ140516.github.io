@@ -1,6 +1,7 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   ArrowUpRight,
   Briefcase,
@@ -12,14 +13,16 @@ import {
   GlobeSimple,
   GraduationCap,
   ImageSquare,
-  MapPin,
   MusicNotesSimple,
+  Quotes,
   Robot,
   Student,
   TelevisionSimple,
   XLogo,
   type Icon,
 } from "@phosphor-icons/react";
+import { Opening } from "./components/Opening";
+import { Collage } from "./components/collage/Collage";
 import { BlogCard } from "./components/BlogCard";
 import { InterestGallery } from "./components/InterestGallery";
 import { PaginatedGrid } from "./components/PaginatedGrid";
@@ -28,10 +31,7 @@ import { PublicationPoster } from "./components/PublicationPoster";
 import { RecentUpdates } from "./components/RecentUpdates";
 import { SiteHeader } from "./components/SiteHeader";
 import { useResponsivePageSize } from "./components/useResponsivePageSize";
-import {
-  blogSlugFromPath,
-  blogPageFromSearch,
-} from "./content/blogUtils";
+import { blogSlugFromPath, blogPageFromSearch } from "./content/blogUtils";
 import { collectionRouteFromPath } from "./content/collectionUtils";
 import { assetUrl, initialsForName } from "./content/contentUtils";
 import { siteContent } from "./content/loadContent";
@@ -43,6 +43,7 @@ import type {
 } from "./content/types";
 
 const { profile, publications, projects, blogs, interests } = siteContent;
+const [firstName, ...familyName] = profile.name.split(" ");
 
 const BlogArticlePage = lazy(() => import("./components/BlogArticlePage"));
 const CollectionGalleryPage = lazy(
@@ -96,7 +97,7 @@ function SocialIconLink({ social }: { social: SocialLink }) {
       {...externalLinkAttributes(social.href)}
       aria-label={social.label}
     >
-      <InlineIcon component={socialIcons[social.kind]} />
+      <InlineIcon component={socialIcons[social.kind]} size={20} />
       <span className="social-icon-tooltip" aria-hidden="true">
         {social.label}
       </span>
@@ -105,6 +106,12 @@ function SocialIconLink({ social }: { social: SocialLink }) {
 }
 
 export default function App() {
+  const [topic, setTopic] = useState<ResearchInterest | null>(null);
+  const papers = topic
+    ? publications.filter((paper) =>
+        paper.tags.some((tag) => topic.tags.includes(tag)),
+      )
+    : publications;
   const primarySocials = profile.socials.filter((social) => social.primary);
   const publicationPageSize = useResponsivePageSize(
     "--publication-columns",
@@ -114,7 +121,7 @@ export default function App() {
   const projectPageSize = useResponsivePageSize(
     "--project-columns",
     "--project-rows",
-    4,
+    3,
   );
   const blogPageSize = useResponsivePageSize(
     "--blog-columns",
@@ -129,12 +136,31 @@ export default function App() {
   const isHomePage = !isBlogPage && !isCollectionPage;
   const homeBlogPage = blogPageFromSearch(window.location.search);
 
+  useEffect(() => {
+    if (!isHomePage || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add("printed");
+          observer.unobserve(target);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    const headings = document.querySelectorAll(
+      ".section-heading h2, .interest-label, .profile-detail h2, .news-heading h2",
+    );
+    headings.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [isHomePage]);
+
   useLayoutEffect(() => {
-    if (!isHomePage || window.location.hash !== "#blog") {
+    if (!isHomePage || !window.location.hash) {
       return;
     }
 
-    const target = document.getElementById("blog");
+    const target = document.getElementById(window.location.hash.slice(1));
 
     if (!target) {
       return;
@@ -216,165 +242,166 @@ export default function App() {
         ) : (
           <>
             <section className="hero page-shell" id="about">
-              <div className="hero-copy">
-                <div className="hero-intro">
-                  <p className="eyebrow">{profile.role}</p>
-                  <h1>{profile.name}</h1>
-                  <p className="hero-bio">{profile.bio}</p>
-                  <div className="hero-controls">
-                    <div className="hero-actions">
-                      <a
-                        className="button button--primary"
-                        href="#publications"
-                      >
-                        Publications
-                        <ArrowDown
-                          size={17}
-                          weight="regular"
-                          aria-hidden="true"
-                        />
-                      </a>
-                      <a
-                        className="button button--secondary"
-                        href={
-                          profile.socials.find((item) => item.kind === "email")
-                            ?.href
-                        }
-                      >
-                        Email
-                        <EnvelopeSimple
-                          size={17}
-                          weight="regular"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    </div>
-                    <nav className="hero-socials" aria-label="Profile links">
-                      {primarySocials.map((social) => (
-                        <SocialIconLink key={social.label} social={social} />
-                      ))}
-                    </nav>
+              <div className="hero-intro">
+                <div className="intro-id">
+                  <img
+                    src={assetUrl(profile.avatar)}
+                    alt={profile.avatarAlt}
+                    width="64"
+                    height="64"
+                    fetchPriority="high"
+                  />
+                  <div>
+                    <p className="eyebrow">{profile.role}</p>
+                    <p className="intro-alias">
+                      {profile.alias} <span>/</span> {profile.location}
+                    </p>
                   </div>
                 </div>
-
-                <div className="hero-research">
-                  <div className="hero-about">
-                    <h2>{profile.aboutHeading}</h2>
-                    <p>{profile.aboutBody}</p>
+                <h1 aria-label={profile.name}>
+                  <span className="given">
+                    {firstName}
+                    <Opening alias={profile.alias} name={profile.name} />
+                  </span>{" "}
+                  <span className="family">{familyName.join(" ")}</span>
+                </h1>
+                <p className="hero-bio">{profile.bio}</p>
+                <div className="hero-controls">
+                  <div className="hero-actions">
+                    <a
+                      className="button button--primary"
+                      href="#publications"
+                      onClick={() => setTopic(null)}
+                    >
+                      Publications
+                      <ArrowDown
+                        size={17}
+                        weight="regular"
+                        aria-hidden="true"
+                      />
+                    </a>
+                    <a
+                      className="button button--secondary"
+                      href={
+                        profile.socials.find((item) => item.kind === "email")
+                          ?.href
+                      }
+                    >
+                      Email
+                      <EnvelopeSimple
+                        size={17}
+                        weight="regular"
+                        aria-hidden="true"
+                      />
+                    </a>
                   </div>
-
-                  <div className="hero-focus">
-                    <h2>Research interests</h2>
-                    <div className="focus-grid">
-                      {profile.researchInterests.map((interest) => (
-                        <span className="focus-item" key={interest.label}>
-                          <span className="focus-icon">
-                            <InlineIcon
-                              component={researchIcons[interest.icon]}
-                            />
-                          </span>
-                          {interest.label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="profile-notes" aria-label="Personal notes">
-                    {profile.profileNotes.map((note) => (
-                      <p className="profile-note" key={note.text}>
-                        <span className="profile-note__icon">
-                          <InlineIcon
-                            component={profileNoteIcons[note.icon]}
-                            size={15}
-                          />
-                        </span>
-                        <span>{note.text}</span>
-                      </p>
+                  <nav className="hero-socials" aria-label="Profile links">
+                    {primarySocials.map((social) => (
+                      <SocialIconLink key={social.label} social={social} />
                     ))}
-                  </div>
+                  </nav>
                 </div>
               </div>
-
-              <aside
-                className="hero-aside"
-                aria-label="Profile and affiliations"
-              >
-                <figure className="hero-portrait">
-                  <div className="portrait-frame">
-                    <img
-                      src={assetUrl(profile.avatar)}
-                      alt={profile.avatarAlt}
-                      width="320"
-                      height="360"
-                      fetchPriority="high"
-                    />
-                    <span className="portrait-shape portrait-shape--circle" />
-                    <span className="portrait-shape portrait-shape--square" />
-                  </div>
-                  <figcaption>
-                    <span>{profile.alias}</span>
-                    <span className="location">
-                      <MapPin size={15} weight="regular" aria-hidden="true" />
-                      {profile.location}
-                    </span>
-                  </figcaption>
-                </figure>
-
-                <div className="hero-affiliations">
-                  <h2>Education &amp; experience</h2>
-                  {profile.affiliations.map((item) => (
-                    <article
-                      key={`${item.organization}-${item.role}-${item.period}`}
-                    >
-                      <div className="affiliation-logo" aria-hidden="true">
-                        {item.logo ? (
-                          <img src={assetUrl(item.logo)} alt="" />
-                        ) : item.kind === "education" ? (
-                          <Student size={22} weight="regular" />
-                        ) : (
-                          <Briefcase size={22} weight="regular" />
-                        )}
-                      </div>
-                      <div>
-                        <div className="affiliation-heading">
-                          <h3>{item.organization}</h3>
-                          <time>{item.period}</time>
-                        </div>
-                        <p>{item.role}</p>
-                        {item.mentors?.length ? (
-                          <p className="affiliation-mentors">
-                            <span className="mentor-label">
-                              {item.mentorLabel ?? "Mentors"}:
-                            </span>{" "}
-                            {item.mentors.map((mentor, index) => (
-                              <span
-                                className="affiliation-mentor-item"
-                                key={mentor.name}
-                              >
-                                {index > 0 ? ", " : ""}
-                                {mentor.href ? (
-                                  <a
-                                    href={mentor.href}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    {mentor.name}
-                                  </a>
-                                ) : (
-                                  mentor.name
-                                )}
-                              </span>
-                            ))}
-                          </p>
-                        ) : null}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </aside>
+              <Collage />
             </section>
 
             <RecentUpdates items={profile.news} />
+
+            <section
+              className="profile-detail page-shell"
+              aria-label="About me"
+            >
+              <div className="hero-about">
+                <Quotes aria-hidden="true" size={32} weight="fill" />
+                <h2>{profile.aboutHeading}</h2>
+                <p>{profile.aboutBody}</p>
+              </div>
+
+              <div className="hero-focus">
+                <h2>Research interests</h2>
+                <div className="focus-grid">
+                  {profile.researchInterests.map((interest) => (
+                    <a
+                      className="focus-item"
+                      key={interest.label}
+                      href="#publications"
+                      onClick={() => setTopic(interest)}
+                      aria-label={`Show publications on ${interest.label}`}
+                    >
+                      <span className="focus-icon">
+                        <InlineIcon component={researchIcons[interest.icon]} />
+                      </span>
+                      {interest.label}
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <div className="hero-affiliations">
+                <h2>Education &amp; experience</h2>
+                {profile.affiliations.map((item) => (
+                  <article
+                    key={`${item.organization}-${item.role}-${item.period}`}
+                  >
+                    <div className="affiliation-logo" aria-hidden="true">
+                      {item.logo ? (
+                        <img src={assetUrl(item.logo)} alt="" />
+                      ) : item.kind === "education" ? (
+                        <Student size={22} weight="regular" />
+                      ) : (
+                        <Briefcase size={22} weight="regular" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="affiliation-heading">
+                        <h3>{item.organization}</h3>
+                        <time>{item.period}</time>
+                      </div>
+                      <p>{item.role}</p>
+                      {item.mentors?.length ? (
+                        <p className="affiliation-mentors">
+                          <span className="mentor-label">
+                            {item.mentorLabel ?? "Mentors"}:
+                          </span>{" "}
+                          {item.mentors.map((mentor, index) => (
+                            <span
+                              className="affiliation-mentor-item"
+                              key={mentor.name}
+                            >
+                              {index > 0 ? ", " : ""}
+                              {mentor.href ? (
+                                <a
+                                  href={mentor.href}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {mentor.name}
+                                </a>
+                              ) : (
+                                mentor.name
+                              )}
+                            </span>
+                          ))}
+                        </p>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="profile-notes" aria-label="Personal notes">
+                {profile.profileNotes.map((note) => (
+                  <p className="profile-note" key={note.text}>
+                    <span className="profile-note__icon">
+                      <InlineIcon
+                        component={profileNoteIcons[note.icon]}
+                        size={15}
+                      />
+                    </span>
+                    <span>{note.text}</span>
+                  </p>
+                ))}
+              </div>
+            </section>
 
             <section
               className="publication-section page-shell"
@@ -393,12 +420,45 @@ export default function App() {
                   <ArrowUpRight size={16} weight="regular" aria-hidden="true" />
                 </a>
               </div>
+              <div
+                className="paper-filters"
+                role="group"
+                aria-label="Filter publications"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!topic}
+                  onClick={() => setTopic(null)}
+                >
+                  All ({publications.length})
+                </button>
+                {profile.researchInterests.map((interest) => (
+                  <button
+                    type="button"
+                    key={interest.label}
+                    aria-pressed={interest === topic}
+                    onClick={() => setTopic(interest)}
+                  >
+                    {interest.label}
+                  </button>
+                ))}
+              </div>
+              <span className="sr-only" role="status">
+                {papers.length} publications
+              </span>
+              {!papers.length && (
+                <p>
+                  No papers in this area yet. Select All to see the full
+                  collection.
+                </p>
+              )}
               <PaginatedGrid
+                key={topic?.label ?? "all"}
                 ariaLabel="Publication pages"
                 className="publication-grid"
                 getKey={(publication) => publication.slug}
                 itemLabel="publications"
-                items={publications}
+                items={papers}
                 pageSize={publicationPageSize}
                 renderItem={(publication) => (
                   <PublicationPoster
@@ -414,8 +474,8 @@ export default function App() {
                 <div>
                   <h2>Projects</h2>
                   <p>
-                    Open-source tools and experiments that turn research workflows
-                    into reusable systems.
+                    Open-source tools and experiments that turn research
+                    workflows into reusable systems.
                   </p>
                 </div>
                 <a className="section-archive-link" href="/projects/">
@@ -439,8 +499,8 @@ export default function App() {
                 <div>
                   <h2>Blog</h2>
                   <p>
-                    Notes on research, building, and the ideas that become clearer
-                    through writing.
+                    Notes on research, building, and the ideas that become
+                    clearer through writing.
                   </p>
                 </div>
                 <a className="section-archive-link" href="/blog/">

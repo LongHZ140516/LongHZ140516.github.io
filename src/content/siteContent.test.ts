@@ -34,6 +34,8 @@ describe("site content", () => {
     expect(publications).toContainEqual(
       expect.objectContaining({
         title: "GenClaw: Code-Driven Agentic Image Generation",
+        venue: "ICLR 2027",
+        openReviewUrl: "https://openreview.net/forum?id=ZYd6gDOSER",
         paperUrl: "https://arxiv.org/abs/2605.30248",
         githubUrl: "https://github.com/yejy53/GenClaw",
       }),
@@ -47,6 +49,35 @@ describe("site content", () => {
         date: "2026-09-03",
       }),
     );
+    expect(publications).toContainEqual(
+      expect.objectContaining({
+        title:
+          "Harnessing the Power of Synthetic Data for Improved Image Generation",
+        venue: "AAAI 2027",
+        openReviewUrl: "https://openreview.net/forum?id=JMomrtda3S",
+        paperUrl: "https://arxiv.org/abs/2508.09987",
+      }),
+    );
+    const { news } = readMarkdown<Profile>(
+      join(contentRoot, "profile/about.md"),
+    );
+    for (const item of news.filter((entry) => entry.venue)) {
+      const venue = [item.venue, item.distinction].filter(Boolean).join(" ");
+      expect(publications).toContainEqual(
+        expect.objectContaining({ title: item.title, venue }),
+      );
+    }
+    for (const publication of publications.filter(
+      (paper) => paper.openReviewUrl,
+    )) {
+      expect(news).toContainEqual(
+        expect.objectContaining({
+          title: publication.title,
+          venue: publication.venue,
+          href: publication.openReviewUrl,
+        }),
+      );
+    }
     expect(
       publications.find((publication) =>
         publication.title.startsWith("Mind-Brush:"),
@@ -57,6 +88,19 @@ describe("site content", () => {
         publication.title.startsWith("RealGen:"),
       )?.venue,
     ).toBe("ECCV 2026 Oral");
+  });
+
+  it("links each research interest to papers using tags from the collection", () => {
+    const { researchInterests } = readMarkdown<Profile>(
+      join(contentRoot, "profile/about.md"),
+    );
+    const publications = readMarkdownDirectory<Publication>("publications");
+    const tags = new Set(publications.flatMap((paper) => paper.tags));
+
+    for (const interest of researchInterests) {
+      expect(interest.tags.length).toBeGreaterThan(0);
+      expect(interest.tags.every((tag) => tags.has(tag))).toBe(true);
+    }
   });
 
   it("shows the Tencent internship timeline", () => {
@@ -216,6 +260,5 @@ describe("site content", () => {
         ).toBe(true);
       }
     }
-
   });
 });

@@ -15,6 +15,19 @@ npm run dev
 npm run check
 ```
 
+## 主页交互
+
+- 每个标签页首次从顶部进入主页时显示约 2 秒的开场。点击、滚动或按任意键可跳过，点击姓名旁的红色星轨可重播。直达锚点和系统开启“减少动态效果”时会略过开场。
+- 开场沿用电视的黑白画稿。`kana-blink.webp` 和 `kana-wink.webp` 是眼部的两张局部画稿，由 `src/components/opening.css` 控制逐帧切换。
+- 电视屏幕贴图为 `public/assets/collage/kana-crt.webp`，星轨印章为 `public/assets/collage/orbit.webp`。滚动时唱片随页面转动，离开视口后停止渲染。
+- 首页的录用动态使用 `venue` 和论文原题。可选的 `distinction` 表示 Oral 或 Spotlight，`date` 记录已知的原始时间。左右箭头和滚动条可浏览较早的动态。
+- 首屏的漫画电视、黑胶唱片和游戏手柄由 Three.js 绘制。点物件或下方按钮切换构图，用 My picks 跳到对应收藏。系统开启“减少动态效果”时会立即切换。WebGL 2 不可用时显示相同构图的静帧，按钮和收藏链接依旧可用。
+- 模型和构图分别在 `src/components/collage/models.ts` 和 `scene.ts` 中维护。修改模型后，同步更新 `public/assets/collage/` 里的 `anime.webp`、`kpop.webp` 与 `games.webp` 透明静帧。
+- 点击导航栏的搜索图标，或使用 ⌘K / Ctrl+K，可在本地检索论文、项目和博客。用上下方向键在结果之间移动，Enter 打开条目，Esc 关闭搜索。
+- 点击研究方向会跳到对应的论文列表。`src/content/profile/about.md` 中每个 `researchInterests` 条目的 `tags` 对应论文 Markdown 中的标签，命中任意一项即显示。点击 All 可清除筛选。
+- 论文插图右上角的放大按钮可查看大图和完整作者列表。点击标题或原缩略图仍可打开论文。
+- 论文的 `date` 记录首次发布日，`venue` 包含会议年份。两者跨年时都能在档案页按年份筛选。改题后可用 `preprintName` 保留旧名检索，用 `openReviewUrl` 提供公开讨论页入口。
+
 ## 内容维护
 
 内容与页面组件已经分离：
@@ -25,6 +38,7 @@ npm run check
 - `src/content/blogs/*.md`：每篇博客一份文件，frontmatter 用于主页索引，正文按需加载
 - `src/content/interests/*.md`：每个兴趣分类一份文件，分类内可维护任意数量的图片条目
 - `src/assets/interests/`：由 Vite 打包的本地兴趣图片
+- `src/assets/thumbnails/` 存放列表用的 720px 宽 WebP 缩略图，沿用 `public/assets/` 下的 `publications/` 和 `projects/` 相对路径。更换原图时同步更新同名缩略图。未提供缩略图时自动使用原图。
 - `public/assets/`：论文、项目、头像与学校标识等静态资源
 
 新增内容时复制同目录下任意 Markdown 文件并修改 frontmatter。文件名会自动成为稳定的内容标识，不需要修改 React 组件。
@@ -39,7 +53,7 @@ npm run check
 - `items` 中的每一项包含名称、简短说明、图片 URL、替代文本与可选来源链接
 - 远程图片可直接填写 `image: "https://..."`；本地图片放入 `src/assets/interests/` 后，填写相对于该目录的 `image: "local:kpop/example.webp"`
 - 增删条目后画廊会自动调整长度，不需要修改组件
-- 页面只展示兴趣图片，不渲染分类或单项跳转；分类与条目的来源链接可选，仅作为 Markdown 元数据保留
+- 每个兴趣分类的页内锚点为 `#picks-文件名`。分类与条目的外部来源链接可选，仅作为 Markdown 元数据保留
 - 鼠标悬停时滚动会暂停；系统启用“减少动态效果”时会改为手动横向滚动
 
 ## 博客写作

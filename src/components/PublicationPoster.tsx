@@ -1,11 +1,14 @@
+import { useRef, useState } from "react";
 import {
+  ArrowsOutSimple,
+  X,
   ArrowUpRight,
   FileText,
   GithubLogo,
   Globe,
 } from "@phosphor-icons/react";
 import type { Publication } from "../content/types";
-import { assetUrl } from "../content/contentUtils";
+import { assetUrl, thumbnailUrl } from "../content/contentUtils";
 
 interface PublicationPosterProps {
   publication: Publication;
@@ -32,6 +35,8 @@ export function PublicationPoster({
   publication,
   highlightedAuthor,
 }: PublicationPosterProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState(false);
   const year = new Date(publication.date).getUTCFullYear();
 
   return (
@@ -48,20 +53,79 @@ export function PublicationPoster({
           aria-label={`Read ${publication.title}`}
         >
           <img
-            src={assetUrl(publication.image)}
+            src={thumbnailUrl(publication.image)}
             alt={publication.imageAlt}
             loading="lazy"
             width="1600"
             height="900"
           />
         </a>
+        <button
+          className="icon-button figure-zoom"
+          aria-label={`Enlarge figure for ${publication.title}`}
+          aria-haspopup="dialog"
+          title="Enlarge figure"
+          type="button"
+          onClick={() => {
+            setPreview(true);
+            dialog.current?.showModal();
+          }}
+        >
+          <ArrowsOutSimple size={18} aria-hidden="true" />
+        </button>
       </div>
+
+      <dialog
+        ref={dialog}
+        className="figure-preview"
+        aria-label={publication.title}
+        onClose={() => setPreview(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        {preview && (
+          <figure>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close figure"
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <img src={assetUrl(publication.image)} alt={publication.imageAlt} />
+            <figcaption>
+              <a href={publication.paperUrl} target="_blank" rel="noreferrer">
+                {publication.title}{" "}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+              <p>{formatAuthors(publication.authors, highlightedAuthor)}</p>
+            </figcaption>
+          </figure>
+        )}
+      </dialog>
 
       <div className="poster-copy">
         <div className="venue-line">
           <span>{publication.venue}</span>
-          <span>{year}</span>
+          {!publication.venue.includes(String(year)) && (
+            <span>
+              {publication.paperUrl.startsWith("https://arxiv.org/") &&
+                "arXiv "}
+              {year}
+            </span>
+          )}
         </div>
+
+        <h3>
+          <a href={publication.paperUrl} target="_blank" rel="noreferrer">
+            {publication.title}
+          </a>
+        </h3>
+        <p className="authors">
+          {formatAuthors(publication.authors, highlightedAuthor)}
+        </p>
 
         <div className="tag-list" aria-label="Research topics">
           {publication.tags.map((tag) => (
@@ -69,17 +133,22 @@ export function PublicationPoster({
           ))}
         </div>
 
-        <h3>{publication.title}</h3>
-        <p className="authors">
-          {formatAuthors(publication.authors, highlightedAuthor)}
-        </p>
-
         <div className="publication-links">
           <a href={publication.paperUrl} target="_blank" rel="noreferrer">
             <FileText size={17} weight="regular" aria-hidden="true" />
             Paper
             <ArrowUpRight size={14} weight="regular" aria-hidden="true" />
           </a>
+          {publication.openReviewUrl && (
+            <a
+              href={publication.openReviewUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              OpenReview
+              <ArrowUpRight size={14} weight="regular" aria-hidden="true" />
+            </a>
+          )}
           {publication.githubUrl && (
             <a href={publication.githubUrl} target="_blank" rel="noreferrer">
               <GithubLogo size={17} weight="regular" aria-hidden="true" />
